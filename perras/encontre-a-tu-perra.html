@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8" />
+<title>Encontré a Pimienta</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<body>
+<h1>¡Gracias por ayudar!</h1>
+<p>Tocá “Permitir” para compartir tu ubicación y avisarle a su dueña.</p>
+<script>
+const ownerPhone = "+5491138649545";   // Tu número con código de país
+const petName    = "Pimienta";        // Nombre de tu perra
+const msgBase    = "Hola, encontré a " + petName + ". Mi ubicación:";
+
+function openWhatsApp(text){
+  const url = "https://wa.me/" + ownerPhone.replace(/[^\d]/g,"") + "?text=" + encodeURIComponent(text);
+  window.location.href = url;
+}
+
+if (navigator.geolocation){
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      const {latitude, longitude} = pos.coords;
+      const gmaps = `https://maps.google.com/?q=${latitude},${longitude}`;
+      const text  = `${msgBase} ${latitude.toFixed(5)},${longitude.toFixed(5)} ${gmaps}`;
+      openWhatsApp(text);
+    },
+    err => {
+      const text = `${msgBase} (no pudo compartir GPS).`;
+      openWhatsApp(text);
+    },
+    {enableHighAccuracy:true, timeout:10000, maximumAge:0}
+  );
+} else {
+  openWhatsApp(`${msgBase} (el dispositivo no tiene GPS).`);
+}
+</script>
+</body>
+</html>
